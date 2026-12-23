@@ -65,3 +65,7 @@ java -jar probe/out/replay.jar /path/to/recording.txt
 ## Research notes
 
 [Findings](FINDINGS.md) covers the Bluetooth protocol, tap detection, and test results. [Open questions](TODO.md) include overnight use and battery impact. The original recordings, third-party binaries, and decoded files referenced in the notes stay local. The full scoring suite requires those private recordings.
+
+## How it was made
+
+Developed with Claude Code and OpenAI Codex.
