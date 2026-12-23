@@ -1,6 +1,16 @@
 # Ozlo Sleepbuds 2 · tap controls on Android
 
-These are working notes, newest first. See the [README](README.md) for installation and current controls. Links to local evidence, extracted files, and research tools are retained for the original workspace. Those files are excluded from Git.
+These are dated working notes, newest first. Each describes what was known at the time, and later notes replace earlier ones. See the [README](README.md) for installation and current controls. Links to local evidence, extracted files, and research tools are retained for the original workspace. Those files are excluded from Git.
+
+## Where things stand (Dec 23, 16:15)
+
+* **Works without the Ozlo app.** Budscope subscribes to bb6c, c22e and c346, sends the greeting, then turns on both motion sensors at 40 ms (25 readings a second).
+* **Default gestures:** double-tap for volume down (left) or up (right), triple-tap for previous (left) or next (right). They can be changed in the app.
+* **Detection:** counts pushes in one direction per bud, with extra checks that differ between left and right. 93 of 98 on the scored recordings, which were also used for tuning. 38 of 41 doubles and triples in the separate check at 13:29, before the last fixes. All taps came from one person.
+* **Stopping:** the sensors go off 3 s after both buds are docked, and the app stops 5 minutes later.
+* **Motion logging:** full motion packets reach Logcat only while **Log** and **Raw data** are on. Turn both on before recording a test.
+
+Open checks are in [TODO.md](TODO.md).
 
 ## Accidental movement test (Dec 23, 15:40)
 
@@ -104,7 +114,9 @@ Writing ON right after OFF can leave a bud off. The service now waits 2.5 s betw
 
 ## Double and triple taps · 23 December 2026
 
-Controls are now: double-tap left/right for volume down/up (one step), triple-tap left for play/pause and right for next track. This replaces the double-tap mapping described below.
+*Older version. The bump rules here were replaced at 12:00 by counting pushes, and left triple-tap is now previous by default.*
+
+Controls at this point: double-tap left/right for volume down/up (one step), triple-tap left for play/pause and right for next track. This replaces the double-tap mapping described below.
 
 [tapcount2.py](tapcount2.py) is the prototype and [TapDetector.kt](probe/TapDetector.kt) the app version. They agree on all three recordings. On [the 20-group recording](evidence/tap-recording-2.txt) (5 doubles and 5 triples per bud) 19 are counted correctly. One left triple reads as a double because its third bump is barely visible. The detector was tuned on these recordings. It misses two of six softer doubles in tap-recording-1. Replay delay is 0.7 to 2.0 s after the last tap.
 
@@ -116,11 +128,15 @@ The left bud once stopped streaming when the table was rewritten without switchi
 
 ## Working tap controls · 00:42 on 23 December 2026
 
+*Older version. The gestures have changed and the Ozlo app is no longer needed.*
+
 **Budscope now runs a background service: left double-tap is play/pause, right double-tap is next track.** The tester reports it working on live taps with music. Code: [TapService.kt](probe/TapService.kt), [TapDetector.kt](probe/TapDetector.kt). `probe/test/Replay.kt` replays a saved log through the same detector. It finds 6 of 6 double-taps with no extras in [the recording it was tuned on](evidence/tap-recording-1.txt). [Live log](evidence/taps-live-1.txt).
 
 Limits: the Ozlo app must be connected, both buds must be streaming, and delay is roughly 0.2 to 1.2 s in replay. Sleep positions, battery use and long sessions are untested. Stopping normally writes zeros to the sensor table. Force-closing does not.
 
 ## LIVE ACCELEROMETER DATA · 00:35 on 23 December 2026
+
+*Step 1 is out of date. The missing piece was the c346 subscription, found at 01:20.*
 
 **The left bud streams accelerometer samples to a third-party Android app.** Steps that worked:
 
@@ -144,6 +160,8 @@ Bud firmware 0xF088 (GATT write handler) parses sensor config as 3-byte records,
 QCC image: partition at 0x209458, offset 0xD187D holds the sensor and gesture ID lists. Its code is unencrypted Kalimba. No public disassembler was found, so its forwarding logic remains unread.
 
 ## Live sensor-config writes · 23 December 2026
+
+*Out of date from here down: these notes were written before motion data arrived at 00:35. Their conclusions that live data or tap controls are unproven, and their next steps, no longer apply. They are kept for the protocol and firmware details.*
 
 **1732ba5e accepts a full 27-byte table without dropping the link. No motion data has arrived yet.** This supersedes the advice below against any further writes. Logs: [period 40](evidence/budscope-period40.txt), [12-byte](evidence/budscope-buds12.txt).
 

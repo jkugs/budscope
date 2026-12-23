@@ -1,19 +1,21 @@
-# Budscope: next steps
+# Budscope: open checks
 
-Written Dec 23, 2026, about 3 am. Background is in [FINDINGS.md](FINDINGS.md).
+Updated Dec 23, 2026. Background is in [FINDINGS.md](FINDINGS.md).
 
-## 1. Auto stop: works (tested Dec 23)
+## Not tested yet
 
-Sensors off 3 s after both buds are docked (10:52:13, confirmed by the case), stopped by itself at 10:57:13.
-
-Still untested: taking the buds back out within 5 minutes, and docking them when nearly full.
-
-## 2. Sleep timer (optional)
-
-"Stop after 1 hour" or similar, to save battery overnight. Decide after auto stop.
-
-## 3. Things to check
-
-- **Battery overnight:** done, about 6.4% an hour (98% to 57/59% from 3:46 to 10:07).
+- **A full night** with the current tap detection. The first night used an older version.
 - **Ozlo sleep data.** Compare a night with Budscope on to a normal night.
-- **Ozlo alarms** with Budscope running: untested.
+- **Ozlo alarms** with Budscope running. Don't rely on one until this is checked.
+- **Taking the buds back out** within 5 minutes of docking them.
+- **Docking nearly full buds.** They may not show as charging, which is how Budscope knows they're in the case.
+- **The last left double-tap fix** (14:08) in live use. It has only been checked on recordings.
+
+## Unexplained
+
+- Bluetooth audio stopped reaching the buds around 13:18 on Dec 23, then came back. Budscope hasn't been ruled out.
+
+## Ideas
+
+- **Learn my taps:** a short setup that measures the wearer's own taps. The current settings were tuned on one person.
+- **Sleep timer:** stop after a set time to save battery. Sensors used about 6.4% an hour overnight.
