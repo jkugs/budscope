@@ -1,0 +1,31 @@
+# Allow only project files. Local APK extractions, decoded sources, tools,
+# evidence, logs, draft email and signing material stay outside Git.
+/*
+!/.gitignore
+!/README.md
+!/FINDINGS.md
+!/TODO.md
+!/*.py
+!/probe/
+/probe/*
+!/probe/*.kt
+!/probe/AndroidManifest.xml
+!/probe/build.sh
+!/probe/res/
+!/probe/test/
+/probe/test/*
+!/probe/test/*.kt
+!/probe/out/
+/probe/out/*
+!/probe/out/Budscope.apk
+
+# Local files even beneath tracked directories
+**/__pycache__/
+*.pyc
+*.keystore
+*.jks
+*.pem
+*.key
+*.log
+.env*
+.DS_Store
