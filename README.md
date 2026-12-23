@@ -22,7 +22,7 @@ Tap an action under **Controls** to change it, assign play/pause, or turn it off
 
 ## Before you try it
 
-This is an experimental, debug-signed build. It writes motion samples to Android's debug log and includes developer test commands. It requests no internet permission. Keep diagnostic logs private.
+This is an experimental, debug-signed build. It includes developer test commands. For diagnostics, turn on **Log**, then **Raw data**. This shows packet previews in the app and writes full motion packets to Android Logcat under `BudTaps`, including while the app is in the background. Turning either switch off stops recording new packets and clears the in-app raw buffer. Raw data starts off on a fresh launch. It requests no internet permission. Keep diagnostic logs private.
 
 Movement can trigger unintended actions, and the sensor stream uses battery. Test while awake first. Compatibility with Ozlo alarms and sleep tracking hasn't been verified. Budscope is independent of Ozlo.
 

@@ -162,7 +162,7 @@ class TapService : Service() {
     private fun done(status: Int) {
         val step = steps.removeFirstOrNull()
         if (status != 0) Log.w("BudTaps", "$step failed $status")
-        note(raw, "sent $step, " + if (status == 0) "ok" else "failed $status")
+        raw?.let { note(it, "sent $step, " + if (status == 0) "ok" else "failed $status") }
         if (step == "write:$OFF") sensorsOff = status == 0
         if (stopping && step == "write:$OFF") { Log.i("BudTaps", "Sensors off, status $status"); finish(); return }
         next()
@@ -192,11 +192,15 @@ class TapService : Service() {
         override fun onCharacteristicWrite(g: BluetoothGatt, c: BluetoothGattCharacteristic, status: Int) { if (g === link) done(status) }
         override fun onCharacteristicChanged(g: BluetoothGatt, c: BluetoothGattCharacteristic, v: ByteArray) {
             if (g !== link) return
-            val hex = v.joinToString("") { "%02x".format(it) }
             val id = c.uuid.toString().substring(4, 8)
-            val from = if (id != "bb6c") "case message" else if (v.firstOrNull()?.toInt() == 1) "left motion" else "right motion"
-            note(raw, "$from ($id, ${v.size} bytes) " + if (hex.length > 60) hex.take(60) + "…" else hex)
-            if (id == "c22e" && hex.startsWith("0002020306") && v.size >= 8) {
+            raw?.let { log ->
+                val hex = v.joinToString("") { "%02x".format(it) }
+                val from = if (id != "bb6c") "case message" else if (v.firstOrNull()?.toInt() == 1) "left motion" else "right motion"
+                note(log, "$from ($id, ${v.size} bytes) " + if (hex.length > 60) hex.take(60) + "…" else hex)
+                if (!stopping && id == "bb6c") Log.d("BudTaps", "DATA bb6c $hex")
+            }
+            if (id == "c22e" && v.size >= 8 && v[0].toInt() == 0 && v[1].toInt() == 2 &&
+                v[2].toInt() == 2 && v[3].toInt() == 3 && v[4].toInt() == 6) {
                 val level = "Battery: left ${v[6]}%, right ${v[7]}%, case ${v[5]}%"
                 if (level != battery) { battery = level; note(events, level); Log.i("BudTaps", level) }
                 // The last three bytes say what is charging: case, left, right. A bud charges when it's in the case.
@@ -206,7 +210,6 @@ class TapService : Service() {
             val quiet = SystemClock.elapsedRealtime() - lastData > 8_000
             lastData = SystemClock.elapsedRealtime(); asleep = false
             if (quiet && docked == 0L) say("Listening for taps")
-            Log.d("BudTaps", "DATA bb6c $hex")
             for (p in v.indices step 10) when (v[p].toInt()) { 1 -> lastBud[0] = lastData; 9 -> lastBud[1] = lastData }
             detector.packet(v, now())
             active = maxOf(active, (detector.lastMotion * 1000).toLong())
@@ -280,7 +283,8 @@ class TapService : Service() {
         private var battery = ""
         /** What the app shows in its log: (time, text), newest last. Lost when the app is closed for good. */
         val events = ArrayDeque<Pair<Long, String>>()
-        val raw = ArrayDeque<Pair<Long, String>>()
+        // Main and the BLE callbacks run on the main thread. Only an opted-in screen supplies a buffer.
+        var raw: ArrayDeque<Pair<Long, String>>? = null
         fun note(list: ArrayDeque<Pair<Long, String>>, s: String) {
             list.addLast(System.currentTimeMillis() to s)
             if (list.size > 200) list.removeFirst()

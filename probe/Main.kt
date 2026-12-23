@@ -67,7 +67,7 @@ class Main : Activity() {
     private fun text(s: String, size: Float, color: Int) = TextView(this).apply { text = s; textSize = size; setTextColor(color) }
 
     private var showLog = false
-    private var showRaw = false
+    private var rawLog: ArrayDeque<Pair<Long, String>>? = null
     private var shown = ""
     private fun showLog() {
         val test = intent.hasExtra("trial")      // test runs started from the computer have their own log
@@ -75,7 +75,7 @@ class Main : Activity() {
         if (!showLog && !test) return
         if (shown != "" && logBox.scrollY > 0) return     // hold still while reading further down
         val clock = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US)
-        val all = if (showRaw) (TapService.events + TapService.raw).sortedBy { it.first } else TapService.events
+        val all = rawLog?.let { (TapService.events + it).sortedBy { row -> row.first } } ?: TapService.events
         val s = if (test) lines.joinToString("\n\n")
             else all.toList().asReversed().joinToString("\n") { clock.format(it.first) + "  " + it.second }.ifEmpty { "Nothing logged yet" }
         if (s != shown) { shown = s; console.text = s }
@@ -109,7 +109,11 @@ class Main : Activity() {
     }
     private val tick = object : Runnable { override fun run() { refresh(); ui.postDelayed(this, 1000) } }
     private val ui = Handler(Looper.getMainLooper())
-    override fun onStart() { super.onStart(); ui.post(tick) }
+    override fun onStart() {
+        super.onStart()
+        TapService.raw = rawLog
+        ui.post(tick)
+    }
     override fun onStop() { ui.removeCallbacks(tick); super.onStop() }
 
     override fun onCreate(state: Bundle?) {
@@ -180,8 +184,19 @@ class Main : Activity() {
             text = name; textSize = 15f; setTextColor(ink); switchPadding = dp(10)
             setOnCheckedChangeListener { _, on -> f(on); refresh() }
         }
-        val rawOption = option("Raw data") { showRaw = it; shown = ""; logBox.scrollTo(0, 0) }.apply { visibility = android.view.View.INVISIBLE }
-        val logOption = option("Log") { showLog = it; shown = ""; logBox.scrollTo(0, 0); rawOption.visibility = if (it) android.view.View.VISIBLE else android.view.View.INVISIBLE }
+        val rawOption = option("Raw data") { enabled ->
+            rawLog = if (enabled && showLog) ArrayDeque() else null
+            TapService.raw = rawLog
+            shown = ""
+            logBox.scrollTo(0, 0)
+        }.apply { visibility = android.view.View.INVISIBLE }
+        val logOption = option("Log") { enabled ->
+            showLog = enabled
+            if (!enabled) rawOption.isChecked = false
+            rawOption.visibility = if (enabled) android.view.View.VISIBLE else android.view.View.INVISIBLE
+            shown = ""
+            logBox.scrollTo(0, 0)
+        }
         bar.addView(logOption)
         bar.addView(rawOption, LinearLayout.LayoutParams(-2, -2).apply { leftMargin = dp(32) })
         add(bar, 24, dp(48))
@@ -217,7 +232,14 @@ class Main : Activity() {
         if(code==1 && results.firstOrNull()==0)connect() else report("Bluetooth permission needed")
     }
     private fun closeLink(){handler.removeCallbacksAndMessages(null);val old=link;link=null;old?.close()}
-    override fun onDestroy(){solo?.close();rate?.close();TapService.onStatus=null;closeLink();super.onDestroy()}
+    override fun onDestroy() {
+        if (TapService.raw === rawLog) TapService.raw = null
+        solo?.close()
+        rate?.close()
+        TapService.onStatus = null
+        closeLink()
+        super.onDestroy()
+    }
     private fun connect(){
         closeLink()
         if(checkSelfPermission(android.Manifest.permission.BLUETOOTH_CONNECT)!=0){
