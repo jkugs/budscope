@@ -22,9 +22,27 @@ Tap an action under **Controls** to change it, assign play/pause, or turn it off
 
 ## Before you try it
 
-This is an experimental, debug-signed build. It includes developer test commands. For diagnostics, turn on **Log**, then **Raw data**. This shows packet previews in the app and writes full motion packets to Android Logcat under `BudTaps`, including while the app is in the background. Turning either switch off stops recording new packets and clears the in-app raw buffer. Raw data starts off on a fresh launch. It requests no internet permission. Keep diagnostic logs private.
+This experimental, debug-signed build includes developer test commands. Budscope requests no internet permission.
 
 Movement can trigger unintended actions, and the sensor stream uses battery. Test while awake first. Compatibility with Ozlo alarms and sleep tracking hasn't been verified. Budscope is independent of Ozlo.
+
+## Logging and diagnostics
+
+Both switches start off on a fresh launch. Tap detection works the same in every mode.
+
+| Setting | In the app | Android Logcat |
+| --- | --- | --- |
+| Log off | Log panel hidden | Service events only |
+| Log on | Connections, taps, skipped gestures and actions | Service events only |
+| Log and Raw data on | Events and packet previews | Events and full motion packets under `BudTaps` |
+
+To record a test, turn on **Log**, then **Raw data**. Logging can continue while Budscope is in the background. With ADB connected, run this command and press Ctrl+C when finished.
+
+```sh
+adb logcat -b main -v time -T 1 BudTaps:V '*:S' > recording.txt
+```
+
+**Turn off either switch after the test** to stop new raw logs and clear the in-app packet history. Turning off **Log** also resets **Raw data**, so reopening the log won't resume packet recording. Existing Logcat entries and saved recordings remain. Keep them private.
 
 ## Build and test
 
