@@ -24,7 +24,7 @@ Tap an action under **Controls** to change it, assign play/pause, or turn it off
 
 This experimental, debug-signed build includes developer test commands. Budscope requests no internet permission.
 
-Movement can trigger unintended actions, and the sensor stream uses battery. Test while awake first. Compatibility with Ozlo alarms and sleep tracking hasn't been verified. Budscope is independent of Ozlo.
+Budscope does a good job of distinguishing intentional taps from natural movement, though accidental triggers are still possible. In my own overnight testing, I haven't noticed any significant impact on battery life. I recommend trying it while awake first. Compatibility with Ozlo alarms and sleep tracking hasn't been verified.
 
 ## Logging and diagnostics
 
