@@ -26,6 +26,8 @@ This experimental, debug-signed build includes developer test commands. Budscope
 
 Budscope does a good job of distinguishing intentional taps from natural movement, though accidental triggers are still possible. In my own overnight testing, I haven't noticed any significant impact on battery life. I recommend trying it while awake first. Compatibility with Ozlo alarms and sleep tracking hasn't been verified.
 
+Budscope is an independent project and is not affiliated with Ozlo.
+
 ## Logging and diagnostics
 
 Both switches start off on a fresh launch. Tap detection works the same in every mode.
