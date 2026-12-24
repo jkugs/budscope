@@ -12,6 +12,10 @@ These are dated working notes, newest first. Each describes what was known at th
 
 Open checks are in [TODO.md](TODO.md).
 
+## Case tests (Dec 24, 10:30 to 10:39)
+
+With the current version and the buds at 64 to 68%, all three dockings were recognized (10:32:08, 10:38:23, 10:38:53). At 10:38:31 the buds were taken back out, 8 s after the case message, and motion data was back 1.6 s later. After the first and third dockings the user tapped **Stop** within 5 s. Both ended with "sensors off", and the case acknowledged the last off command (status 0). Not covered: the automatic stop after 5 minutes, and nearly full buds.
+
 ## Stopped while worn (Dec 24)
 
 Budscope stopped at 02:48:56 and 09:28:40 with "buds weren't in" while the user was wearing the buds and lying still. Android's log shows the phone closed the BLE link both times, and audio stayed connected. No missing-data message was logged before either stop, so motion data was still arriving, under 3 mg for 5 minutes. The rule below (Dec 23, 10:50) was based on short, awake recordings and was wrong. It is removed, as is the stop for missing data: only both charging flags stop the app now.
