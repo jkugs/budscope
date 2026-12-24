@@ -10,7 +10,7 @@ import android.util.Log
 import android.view.KeyEvent
 import java.util.UUID
 
-/** Listens for taps and does what Controls says. Turns the sensors off when both buds are in the case, and stops AWAY later. */
+/** Listens for taps and does what Controls says. Stops by itself only after both buds go in the case: sensors off at once, the rest AWAY later. */
 class TapService : Service() {
     private val handler = Handler(Looper.getMainLooper())
     private var link: BluetoothGatt? = null
@@ -18,11 +18,9 @@ class TapService : Service() {
     private var stopping = false
     private var lastData = 0L
     private var restarts = 0
-    private var active = 0L         // when a bud last moved, so was last in an ear
     private var lost = 0L           // when the case went out of reach, or 0
     private var asked = 0L          // when a silent case was last asked for data
     private var docked = 0L         // when both buds went in the case, or 0
-    private var asleep = false      // the case went quiet and then dropped off, as it does with the buds in
     private var sensorsOff = false
     private var why: String? = null // set when it stops by itself
     private lateinit var detector: TapDetector     // made in connect(), once saved settings can be read
@@ -73,7 +71,7 @@ class TapService : Service() {
         getSystemService(NotificationManager::class.java)
             .createNotificationChannel(NotificationChannel("taps", "Bud tap controls", NotificationManager.IMPORTANCE_LOW))
         startForeground(1, note("Starting"), ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
-        if (link == null && !stopping) { running = true; active = SystemClock.elapsedRealtime(); lost = active; docked = 0; asleep = false; getSystemService(NotificationManager::class.java).cancel(2); lastBud.fill(0); lastPress.fill(null); lastAction = ""; retune = { left -> detector.tune(left, Controls.tune(this, left)); logTune(left) }; connect(); handler.postDelayed(watch, 10_000) }
+        if (link == null && !stopping) { running = true; lost = SystemClock.elapsedRealtime(); docked = 0; getSystemService(NotificationManager::class.java).cancel(2); lastBud.fill(0); lastPress.fill(null); lastAction = ""; retune = { left -> detector.tune(left, Controls.tune(this, left)); logTune(left) }; connect(); handler.postDelayed(watch, 10_000) }
         return START_NOT_STICKY
     }
 
@@ -107,10 +105,6 @@ class TapService : Service() {
             if (link != null && lost > 0 && !getSystemService(BluetoothManager::class.java).adapter.isEnabled) connect()
             if (docked > 0) {
                 if (time - docked > AWAY) shutDown("Stopped by itself, buds are in the case") else handler.postDelayed(this, 10_000)
-                return
-            }
-            if ((asleep || link != null && lost == 0L) && time - active > AWAY) {
-                shutDown("Stopped by itself, buds weren't in")
                 return
             }
             if (link != null && lost == 0L && steps.isEmpty() && time - lastData > 8_000) {
@@ -172,13 +166,11 @@ class TapService : Service() {
         override fun onConnectionStateChange(g: BluetoothGatt, status: Int, state: Int) {
             if (g !== link) return
             if (state == BluetoothProfile.STATE_CONNECTED) {
-                // Time out of reach doesn't count as buds put away, so allow at least 2 minutes from here.
-                if (!asleep) active = maxOf(active, SystemClock.elapsedRealtime() - AWAY + 120_000)
                 lost = 0; asked = SystemClock.elapsedRealtime()
- g.discoverServices(); return }
+                g.discoverServices(); return }
             if (state != BluetoothProfile.STATE_DISCONNECTED) return
             link = null; steps.clear(); g.close()
-            if (lost == 0L) { lost = SystemClock.elapsedRealtime(); asleep = lost - lastData > 8_000 }
+            if (lost == 0L) lost = SystemClock.elapsedRealtime()
             if (stopping) finish()
             else { if (docked == 0L) say("Buds disconnected ($status), retrying"); handler.postDelayed({ if (!stopping && link == null) connect() }, 10_000) }
         }
@@ -208,11 +200,10 @@ class TapService : Service() {
             }
             if (stopping || id != "bb6c") return
             val quiet = SystemClock.elapsedRealtime() - lastData > 8_000
-            lastData = SystemClock.elapsedRealtime(); asleep = false
+            lastData = SystemClock.elapsedRealtime()
             if (quiet && docked == 0L) say("Listening for taps")
             for (p in v.indices step 10) when (v[p].toInt()) { 1 -> lastBud[0] = lastData; 9 -> lastBud[1] = lastData }
             detector.packet(v, now())
-            active = maxOf(active, (detector.lastMotion * 1000).toLong())
         }
     }
 
@@ -228,7 +219,7 @@ class TapService : Service() {
                 }
             }, 3_000)
         } else if (!both && docked > 0) {
-            docked = 0; active = time; asked = time - 45_000; restarts = 0
+            docked = 0; asked = time - 45_000; restarts = 0
             say("Buds are out of the case")
             if (sensorsOff) run("write:$ON")
         }

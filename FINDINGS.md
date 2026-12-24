@@ -2,15 +2,21 @@
 
 These are dated working notes, newest first. Each describes what was known at the time, and later notes replace earlier ones. See the [README](README.md) for installation and current controls. Links to local evidence, extracted files, and research tools are retained for the original workspace. Those files are excluded from Git.
 
-## Where things stand (Dec 23, 16:15)
+## Where things stand (Dec 24)
 
 * **Works without the Ozlo app.** Budscope subscribes to bb6c, c22e and c346, sends the greeting, then turns on both motion sensors at 40 ms (25 readings a second).
 * **Default gestures:** double-tap for volume down (left) or up (right), triple-tap for previous (left) or next (right). They can be changed in the app.
 * **Detection:** counts pushes in one direction per bud, with extra checks that differ between left and right. 93 of 98 on the scored recordings, which were also used for tuning. 38 of 41 doubles and triples in the separate check at 13:29, before the last fixes. All taps came from one person.
-* **Stopping:** the sensors go off 3 s after both buds are docked, and the app stops 5 minutes later.
+* **Stopping:** the sensors go off 3 s after both buds are docked, and the app stops 5 minutes later. It never stops by itself for lack of movement or data.
 * **Motion logging:** full motion packets reach Logcat only while **Log** and **Raw data** are on. Turn both on before recording a test.
 
 Open checks are in [TODO.md](TODO.md).
+
+## Stopped while worn (Dec 24)
+
+Budscope stopped at 02:48:56 and 09:28:40 with "buds weren't in" while the user was wearing the buds and lying still. Android's log shows the phone closed the BLE link both times, and audio stayed connected. No missing-data message was logged before either stop, so motion data was still arriving, under 3 mg for 5 minutes. The rule below (Dec 23, 10:50) was based on short, awake recordings and was wrong. It is removed, as is the stop for missing data: only both charging flags stop the app now.
+
+Battery with sensors off: 96/96 at 02:43 to 54/55 at 09:12, about 6.5% an hour, close to the 6.4% with sensors on the night before. Audio use wasn't compared, so this only suggests that the sensors use little.
 
 ## Accidental movement test (Dec 23, 15:40)
 

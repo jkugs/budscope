@@ -132,7 +132,7 @@ class TapDetector(private val onTaps: (left: Boolean, count: Int, tapTime: Doubl
         rest.addLast(v); if (rest.size > bud.usual) rest.removeFirst()
     }
 
-    /** When either bud last moved at all. In an ear they always do, even with the wearer lying still. */
+    /** When either bud last moved at all. Only for replay: a resting wearer can be still for over 5 minutes, so this can't tell whether a bud is worn. */
     var lastMotion = -1e9
         private set
 
@@ -246,7 +246,7 @@ class TapDetector(private val onTaps: (left: Boolean, count: Int, tapTime: Doubl
         const val KEEP = 200
         const val RESTART = 2.5
         const val NEAR = 0.06
-        const val WORN = 3.0          // out of the ears both stay under 1.5. In the ears both stay under 3 for 3 s at most
+        const val WORN = 3.0          // mg, movement below this counts as still. See lastMotion
         const val FIRM = 90.0         // a group needs one hit this strong (mg between readings)
         const val GAP = 0.46          // counted taps so far: up to 0.36
         const val SETTLE = 0.1

@@ -18,7 +18,7 @@ If GitHub shows the APK file page, choose **Download raw file**. No computer or 
 | Double tap | Volume down | Volume up |
 | Triple tap | Previous track | Next track |
 
-Tap an action under **Controls** to change it, assign play/pause, or turn it off. Leave **Tuning** at zero to start. Each bud already has its own defaults. Tap **Stop** when finished.
+Tap an action under **Controls** to change it, assign play/pause, or turn it off. Leave **Tuning** at zero to start. Each bud already has its own defaults. Tap **Stop** when finished. Budscope also stops by itself 5 minutes after both buds go in the case and start charging. It keeps running while you lie still.
 
 ## Before you try it
 
