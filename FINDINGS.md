@@ -12,9 +12,11 @@ These are dated working notes, newest first. Each describes what was known at th
 
 Open checks are in [TODO.md](TODO.md).
 
-## Case tests (Dec 24, 10:30 to 10:39)
+## Case tests (Dec 24, 10:30 to 10:55)
 
-With the current version and the buds at 64 to 68%, all three dockings were recognized (10:32:08, 10:38:23, 10:38:53). At 10:38:31 the buds were taken back out, 8 s after the case message, and motion data was back 1.6 s later. After the first and third dockings the user tapped **Stop** within 5 s. Both ended with "sensors off", and the case acknowledged the last off command (status 0). Not covered: the automatic stop after 5 minutes, and nearly full buds.
+With the current version and the buds at 64 to 68%, all three dockings were recognized (10:32:08, 10:38:23, 10:38:53). At 10:38:31 the buds were taken back out, 8 s after the case message, and motion data was back 1.6 s later. After the first and third dockings the user tapped **Stop** within 5 s. Both ended with "sensors off", and the case acknowledged the last off command (status 0).
+
+In a fourth test the buds (74 and 75%) were left in the case. Docking was recognized at 10:49:24, the BLE link closed at 10:49:58, and the app stopped by itself at 10:54:28 with "sensors off". Not covered: nearly full buds.
 
 ## Stopped while worn (Dec 24)
 
