@@ -47,7 +47,7 @@ class TapService : Service() {
     private fun read(left: Boolean, t: Double, s: String) { lastPress[if (left) 0 else 1]?.let { if (t > it.t - 0.1) it.read = s } }
     private fun logTune(left: Boolean) {
         val t = Controls.tune(this, left)
-        val s = "Tuning ${if (left) "left" else "right"}: sensitivity ${t.sense}, side ${t.side * Tune.DEGREES}°, up ${t.up * Tune.DEGREES}°"
+        val s = "Tuning ${if (left) "left" else "right"} (slot ${Controls.slot(this)}): sensitivity ${t.sense}, later taps ${t.later}, side ${t.side * Tune.DEGREES}°, up ${t.up * Tune.DEGREES}°"
         Log.i("BudTaps", s); note(events, s)
     }
     private fun say(s: String) {

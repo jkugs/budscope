@@ -2,15 +2,37 @@
 
 These are dated working notes, newest first. Each describes what was known at the time, and later notes replace earlier ones. See the [README](README.md) for installation and current controls. Links to local evidence, extracted files, and research tools are retained for the original workspace. Those files are excluded from Git.
 
-## Where things stand (Dec 24)
+## Where things stand (Dec 25)
 
 * **Works without the Ozlo app.** Budscope subscribes to bb6c, c22e and c346, sends the greeting, then turns on both motion sensors at 40 ms (25 readings a second).
 * **Default gestures:** double-tap for volume down (left) or up (right), triple-tap for previous (left) or next (right). They can be changed in the app.
-* **Detection:** counts pushes in one direction per bud, with extra checks that differ between left and right. 93 of 98 on the scored recordings, which were also used for tuning. 38 of 41 doubles and triples in the separate check at 13:29, before the last fixes. All taps came from one person.
+* **Detection:** counts pushes in one direction per bud. Both buds use the same strengths and rules by default, and only the direction differs. The default gets 37 of 40 and 36 of 40 on two counted tests, and 90 of 98 on the older scored recordings. All taps came from one person.
+* **Tuning:** three saved slots, each starting at the default.
 * **Stopping:** the sensors go off 3 s after both buds are docked, and the app stops 5 minutes later. It never stops by itself for lack of movement or data.
 * **Motion logging:** full motion packets reach Logcat only while **Log** and **Raw data** are on. Turn both on before recording a test.
 
 Open checks are in [TODO.md](TODO.md).
+
+## Even default and saved slots (Dec 25, 12:30)
+
+Until now each bud had its own strengths and extra rules, fitted to the older recordings. They are now settings (`Feel` in `probe/TapDetector.kt`), and the old numbers replay all 36 recordings exactly as before. The new default is the same for both buds: 24 mg for the first push, later pushes at least 25% of the strongest movement so far in the gesture, 11 readings for the resting level, no extra rules. It was the best even setting tried.
+
+Two counted tests, baseline-1 (11:47) and baseline-2 (12:11, buds taken out and put back in between): 10 doubles and 10 triples per bud, then singles and moving about.
+
+| Setting | baseline-1 | baseline-2 | Older 98 |
+| --- | --- | --- | --- |
+| Before (fitted to older recordings) | 35 | 36 | 93 |
+| Default | 37 | 36 | 90 |
+| Default, right later taps at 33% | 37 | 36 | 91 |
+| Fitted to baseline-1 only | 40 | 32 | 75 |
+
+The fit to one session turned the left direction by 30° and raised sensitivity. In baseline-2 it got 4 of 10 left doubles, three of them read as triples. **Don't tune to a single session.** The buds probably sit a little differently each time. The 33% setting was chosen partly from the older recordings and isn't shown to be better in the new tests.
+
+With the 33% setting, baseline-2 missed two left doubles (one too soft, one strong and unexplained) and read one left and one right triple as doubles. The head moved right after both. No single caused an action. One false left volume down came during the moving part. In the default, 3 of 24 older right doubles read as triples.
+
+## Full night (Dec 25)
+
+The version from Dec 24 ran from 03:22 to 10:40 without stopping for stillness, then stopped by itself 5 minutes after docking. From 03:44 to 10:31 no gesture was acted on or skipped. A right volume up at 03:44:17 may have been accidental. At 09:09 both buds showed 0% and sent nothing for about 4 minutes, then recovered without help. Battery went from 98/100 to 49/51 in about 7 h 10 min, 6.8% an hour.
 
 ## Case tests (Dec 24, 10:30 to 10:55)
 

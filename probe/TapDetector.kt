@@ -9,9 +9,9 @@ import kotlin.math.sqrt
 import kotlin.math.tan
 
 /** The user's changes to one bud. All zero is the usual setting. */
-data class Tune(val sense: Int = 0, val side: Int = 0, val up: Int = 0) {
+data class Tune(val sense: Int = 0, val side: Int = 0, val up: Int = 0, val later: Int = 0) {
     companion object {
-        const val SENSE = 10      // slider steps each way. The furthest halves or doubles the push needed
+        const val SENSE = 10      // slider steps each way for the first tap and later ones. The furthest halves or doubles the push needed
         const val TURN = 8
         const val DEGREES = 5     // per step of direction
     }
@@ -19,6 +19,25 @@ data class Tune(val sense: Int = 0, val side: Int = 0, val up: Int = 0) {
 /** The first push of a tap. match: how closely it followed the direction looked for, in percent. */
 class Press(val t: Double, val match: Int, val strength: Int, val needs: Int, val counts: Boolean) { var read = "" }
 
+/** How one bud judges taps before the sliders move anything. The default is the same for both buds and has no extra rules. */
+data class Feel(
+    val least: Double = 24.0,       // smallest first push (mg)
+    val share: Double = 0.25,       // smallest later push, as a share of the group's strongest
+    val usual: Int = 11,            // readings that make up the resting level
+    val spring: Boolean = false,    // a weaker, sooner third push is the bud springing back
+    val wobble: Boolean = false,    // an extra bump or two is fine if the bud was still before and after
+    val long: Boolean = false,      // two pushes with long movement were three
+    val slow: Boolean = false,      // long pushes are fingers settling
+) {
+    /** What the sliders make of these. */
+    fun least(t: Tune) = least * 2.0.pow(-t.sense.toDouble() / Tune.SENSE)
+    fun share(t: Tune) = share * 2.0.pow(-t.later.toDouble() / Tune.SENSE)
+    companion object {
+        // Fitted to one person's older recordings, and used until Dec 25, 2026.
+        val OLD_LEFT = Feel(24.0, 0.25, 11, spring = true, wobble = true, long = true)
+        val OLD_RIGHT = Feel(36.0, 0.45, 9, slow = true)
+    }
+}
 /**
  * Counts taps in the 1732bb6c accelerometer stream. Tuned on counted recordings, see FINDINGS.md.
  * A tap pushes the bud sharply in one direction, then it springs back. Only the push counts, and the
@@ -31,17 +50,22 @@ class TapDetector(private val onTaps: (left: Boolean, count: Int, tapTime: Doubl
     private class Jolt(val index: Long, val size: Double, val push: Double, val away: Double)
     /** held: readings the push stayed above half its strength. */
     private class Bump(val index: Long, val t: Double, val size: Double, val other: Double, val held: Int, val push: Double)
-    /** into: which way a tap pushes this bud. least: smallest push (mg). share: of the group's strongest. usual: readings that make up its resting level. */
-    private class Bud(val usualInto: DoubleArray, val usualLeast: Double, val share: Double, val usual: Int, across: DoubleArray) {
+    /** into: which way a tap pushes this bud. It differs because the sensors sit differently in each bud. */
+    private class Bud(val usualInto: DoubleArray, across: DoubleArray) {
+        var feel = Feel()
+        var share = feel.share
+        val usual get() = feel.usual
         var into = usualInto
-        var least = usualLeast
+        var least = feel.least
         private val length = sqrt(usualInto.sumOf { it * it })
         // Two directions at right angles to the usual one, to turn it towards.
         private val side = (0..2).sumOf { across[it] * usualInto[it] / length / length }.let { d -> DoubleArray(3) { across[it] - d * usualInto[it] } }
             .let { v -> val n = sqrt(v.sumOf { it * it }); DoubleArray(3) { v[it] / n } }
         private val up = DoubleArray(3) { (usualInto[(it + 1) % 3] * side[(it + 2) % 3] - usualInto[(it + 2) % 3] * side[(it + 1) % 3]) / length }
-        fun tune(t: Tune) {
-            least = usualLeast * 2.0.pow(-t.sense.toDouble() / Tune.SENSE)
+        fun tune(t: Tune, f: Feel) {
+            feel = f
+            least = f.least(t)
+            share = f.share(t)
             into = if (t.side == 0 && t.up == 0) usualInto else {
                 val a = tan(t.side * Tune.DEGREES * PI / 180); val b = tan(t.up * Tune.DEGREES * PI / 180)
                 val v = DoubleArray(3) { usualInto[it] / length + a * side[it] + b * up[it] }
@@ -63,13 +87,14 @@ class TapDetector(private val onTaps: (left: Boolean, count: Int, tapTime: Doubl
         val jolts = ArrayList<Jolt>()
         var fired = -1L
         var fussed = -1e9                       // when it was last being moved about
-        fun time(i: Long) = offsets.min() + i * PERIOD
+        var base = 0.0                          // smallest offset, kept because time() is called a lot
+        fun time(i: Long) = base + i * PERIOD
         fun restart() { along.clear(); recent.clear(); onset = -1; calm = 0; first = null; last = null; count = 0; offsets.clear(); jolts.clear(); fired = -1 }
     }
-    private val left = Bud(doubleArrayOf(0.16, -0.97, -0.17), 24.0, 0.25, 11, doubleArrayOf(1.0, 0.0, 0.0))
-    private val right = Bud(doubleArrayOf(1.0, 0.0, 0.05), 36.0, 0.45, 9, doubleArrayOf(0.0, 1.0, 0.0))
+    private val left = Bud(doubleArrayOf(0.16, -0.97, -0.17), doubleArrayOf(1.0, 0.0, 0.0))
+    private val right = Bud(doubleArrayOf(1.0, 0.0, 0.05), doubleArrayOf(0.0, 1.0, 0.0))
 
-    fun tune(isLeft: Boolean, t: Tune) = (if (isLeft) left else right).tune(t)
+    fun tune(isLeft: Boolean, t: Tune, f: Feel = Feel()) = (if (isLeft) left else right).tune(t, f)
     /** Called with the first push of every burst, counted or not. Only used to show it. */
     var onPress: ((left: Boolean, press: Press) -> Unit)? = null
 
@@ -86,6 +111,7 @@ class TapDetector(private val onTaps: (left: Boolean, count: Int, tapTime: Doubl
             bud.count += rows.size
             bud.offsets.addLast(arrival - bud.count * PERIOD)
             if (bud.offsets.size > CLOCK) bud.offsets.removeFirst()
+            bud.base = bud.offsets.min()
             rows.forEachIndexed { i, p ->
                 fun axis(o: Int) = ((data[p + o].toInt() shl 8) or (data[p + o + 1].toInt() and 255)).toDouble()
                 val v = doubleArrayOf(axis(3), axis(5), axis(7))
@@ -184,14 +210,14 @@ class TapDetector(private val onTaps: (left: Boolean, count: Int, tapTime: Doubl
                     // The head moving takes both buds along. A hand on one bud doesn't.
                     !(before <= HEAD_BEFORE && after <= HEAD_AFTER && unrest(other, end.t + AFTER, end.t + GAP + SETTLE) >= HEAD_SHARE * after)
                 // A tap is over in a reading or two. Fingers settling a bud press for longer.
-                val slow = bud === right && group.sumOf { it.held } >= SLOW * group.size
-                // A third push that is weaker and comes sooner than the second did is the left bud springing back after a double-tap.
-                if (bud === left && group.size == 3) {
+                val slow = bud.feel.slow && group.sumOf { it.held } >= SLOW * group.size
+                // A third push that is weaker and comes sooner than the second did is the bud springing back after a double-tap.
+                if (bud.feel.spring && group.size == 3) {
                     val (a, b, c) = group
                     if (c.index - b.index <= SOON && c.index - b.index < b.index - a.index && c.push < b.push) group.removeAt(2)
                 }
-                // The left bud can wobble after a push, which adds a bump or two. If it was still before and after, those were taps.
-                val wobbly = bud === left && group.size in MOST + 1..WOBBLY && before <= STILL && after <= STILL
+                // A bud can wobble after a push, which adds a bump or two. If it was still before and after, those were taps.
+                val wobbly = bud.feel.wobble && group.size in MOST + 1..WOBBLY && before <= STILL && after <= STILL
                 reason = when {
                     moving -> "bud was moving"
                     group.size > MOST && !wobbly -> "too many bumps"
@@ -205,7 +231,7 @@ class TapDetector(private val onTaps: (left: Boolean, count: Int, tapTime: Doubl
                     onSkip?.invoke(bud === left, group.size, end.t); group.clear(); return
                 }
                 // A push the wrong way isn't counted, but the bud still moves for longer than in a double-tap.
-                val missedOne = bud === left && group.size == 2 && lasted(bud, group.maxBy { it.size }.index) >= LONG
+                val missedOne = bud.feel.long && group.size == 2 && lasted(bud, group.maxBy { it.size }.index) >= LONG
                 onTaps(bud === left, if (missedOne) 3 else minOf(group.size, MOST), end.t)
             }
             group.clear()

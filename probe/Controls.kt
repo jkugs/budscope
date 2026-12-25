@@ -38,12 +38,18 @@ object Controls {
     /** How far one volume gesture moves the volume: 1 or 2. */
     fun step(c: Context) = store(c).getInt("step", 1).coerceIn(1, 2)
     fun setStep(c: Context, n: Int) = store(c).edit().putInt("step", n).apply()
-    private fun tuneName(left: Boolean) = if (left) "tuneLeft" else "tuneRight"
+    /** Which saved tuning is in use, 1 to SLOTS. Each starts with everything in the middle. */
+    const val SLOTS = 3
+    fun slot(c: Context) = store(c).getInt("slot", 1).coerceIn(1, SLOTS)
+    fun setSlot(c: Context, n: Int) = store(c).edit().putInt("slot", n).apply()
+    private fun tuneName(slot: Int, left: Boolean) = "slot$slot" + if (left) "Left" else "Right"
+    /** The tuning in use for one bud. */
     fun tune(c: Context, left: Boolean): Tune {
-        val n = store(c).getString(tuneName(left), null)?.split(",")?.mapNotNull { it.toIntOrNull() } ?: return Tune()
-        if (n.size != 3) return Tune()
-        return Tune(n[0].coerceIn(-Tune.SENSE, Tune.SENSE), n[1].coerceIn(-Tune.TURN, Tune.TURN), n[2].coerceIn(-Tune.TURN, Tune.TURN))
+        val n = store(c).getString(tuneName(slot(c), left), null)?.split(",")?.mapNotNull { it.toIntOrNull() } ?: return Tune()
+        if (n.size != 4) return Tune()
+        return Tune(n[0].coerceIn(-Tune.SENSE, Tune.SENSE), n[1].coerceIn(-Tune.TURN, Tune.TURN), n[2].coerceIn(-Tune.TURN, Tune.TURN), n[3].coerceIn(-Tune.SENSE, Tune.SENSE))
     }
-    fun setTune(c: Context, left: Boolean, t: Tune) = store(c).edit().putString(tuneName(left), "${t.sense},${t.side},${t.up}").apply()
+    /** Saves to the slot in use. */
+    fun setTune(c: Context, left: Boolean, t: Tune) = store(c).edit().putString(tuneName(slot(c), left), "${t.sense},${t.side},${t.up},${t.later}").apply()
     fun set(c: Context, left: Boolean, triple: Boolean, a: Action) = store(c).edit().putString(name(left, triple), a.name).apply()
 }

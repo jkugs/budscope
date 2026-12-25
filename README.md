@@ -18,7 +18,9 @@ If GitHub shows the APK file page, choose **Download raw file**. No computer or 
 | Double tap | Volume down | Volume up |
 | Triple tap | Previous track | Next track |
 
-Tap an action under **Controls** to change it, assign play/pause, or turn it off. Leave **Tuning** at zero to start. Each bud already has its own defaults. Tap **Stop** when finished. Budscope also stops by itself 5 minutes after both buds go in the case and start charging. It keeps running while you lie still.
+Tap an action under **Controls** to change it, assign play/pause, or turn it off. Tap **Stop** when finished. Budscope also stops by itself 5 minutes after both buds go in the case and start charging. It keeps running while you lie still.
+
+**Tuning** has three slots, 1 to 3, and changes are saved to the one you pick. Each starts at the default, with every slider in the middle and the same settings for both buds. **Reset to default** puts the chosen slot back. **Sensitivity** is the softest first tap that counts, in mg (thousandths of a g, not milligrams). **Later taps** is how strong the second and third taps must be, as a share of the strongest so far.
 
 ## Before you try it
 
