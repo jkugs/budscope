@@ -76,6 +76,7 @@ class Tuning : Activity() {
             add(head, top, sliders)
             val bar = SeekBar(this).apply {
                 min = -most; max = most; contentDescription = name
+                secondaryProgress = -most       // otherwise a fainter line shows from the handle to the middle
                 thumbTintList = ColorStateList.valueOf(mint)
                 // The middle is the default, so neither side is "filled".
                 progressTintList = ColorStateList.valueOf(dim); progressBackgroundTintList = ColorStateList.valueOf(dim)
