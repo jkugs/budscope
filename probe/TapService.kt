@@ -36,7 +36,7 @@ class TapService : Service() {
         lastAction = "${if (left) "Left" else "Right"} ×$count: $did"
         // Not in the notification, which only shows how things are now. The app shows the last tap.
         val what = "${if (left) "LEFT" else "RIGHT"} x$count: $did (%.1fs after last tap)".format(now() - t)
-        Log.i("BudTaps", what); note(events, what); onStatus?.invoke(what)
+        Log.i("BudTaps", what); record(what); onStatus?.invoke(what)
     }.also { d ->
         for (left in listOf(true, false)) { d.tune(left, Controls.tune(this, left)); if (Controls.tune(this, left) != Tune()) logTune(left) }
         d.onPress = { left, p -> p.read = "Working out the gesture…"; lastPress[if (left) 0 else 1] = p
@@ -45,18 +45,18 @@ class TapService : Service() {
         read(left, t, "Ignored: ${d.reason}")
         // Log only, so last tap keeps showing real taps.
         val what = "${if (left) "LEFT" else "RIGHT"} x$count skipped, ${d.reason} (%.0f before, %.0f after)".format(d.before, d.after)
-        Log.i("BudTaps", what); note(events, what)
+        Log.i("BudTaps", what); record(what)
     } }
 
     private fun read(left: Boolean, t: Double, s: String) { lastPress[if (left) 0 else 1]?.let { if (t > it.t - 0.1) it.read = s } }
     private fun logTune(left: Boolean) {
         val t = Controls.tune(this, left)
         val s = "Tuning ${if (left) "left" else "right"} (slot ${Controls.slot(this)}): sensitivity ${t.sense}, later taps ${t.later}, side ${t.side * Tune.DEGREES}°, up ${t.up * Tune.DEGREES}°"
-        Log.i("BudTaps", s); note(events, s)
+        Log.i("BudTaps", s); record(s)
     }
     private fun say(s: String) {
         Log.i("BudTaps", s)
-        note(events, s)
+        record(s)
         status = s
         onStatus?.invoke(s)
         if (!stopping) getSystemService(NotificationManager::class.java).notify(1, note(s))
@@ -75,7 +75,7 @@ class TapService : Service() {
         getSystemService(NotificationManager::class.java)
             .createNotificationChannel(NotificationChannel("taps", "Bud tap controls", NotificationManager.IMPORTANCE_LOW))
         startForeground(1, note("Starting"), ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
-        if (link == null && !stopping) { running = true; lost = SystemClock.elapsedRealtime(); docked = 0; getSystemService(NotificationManager::class.java).cancel(2); lastBud.fill(0); lastPress.fill(null); lastAction = ""; retune = { left -> detector.tune(left, Controls.tune(this, left)); logTune(left) }; connect(); handler.postDelayed(watch, 10_000) }
+        if (link == null && !stopping) { Saved.tidy(); running = true; lost = SystemClock.elapsedRealtime(); docked = 0; getSystemService(NotificationManager::class.java).cancel(2); lastBud.fill(0); lastPress.fill(null); lastAction = ""; retune = { left -> detector.tune(left, Controls.tune(this, left)); logTune(left) }; connect(); handler.postDelayed(watch, 10_000) }
         return START_NOT_STICKY
     }
 
@@ -201,7 +201,7 @@ class TapService : Service() {
             if (id == "c22e" && v.size >= 8 && v[0].toInt() == 0 && v[1].toInt() == 2 &&
                 v[2].toInt() == 2 && v[3].toInt() == 3 && v[4].toInt() == 6) {
                 val level = "Battery: left ${v[6]}%, right ${v[7]}%, case ${v[5]}%"
-                if (level != battery) { battery = level; note(events, level); Log.i("BudTaps", level) }
+                if (level != battery) { battery = level; record(level); Log.i("BudTaps", level) }
                 // The last three bytes say what is charging: case, left, right. A bud charges when it's in the case.
                 if (v.size >= 11 && !stopping) inCase(v[9].toInt() == 1 && v[10].toInt() == 1)
             }
@@ -256,7 +256,7 @@ class TapService : Service() {
         if (status.startsWith("Ozlo")) Log.w("BudTaps", status) else {
             status = why ?: "Stopped"
             val s = status + if (sensorsOff) ", sensors off" else ". Couldn't reach the case, so its sensors may still be on"
-            Log.i("BudTaps", s); note(events, s)
+            Log.i("BudTaps", s); record(s)
             if (why != null) getSystemService(NotificationManager::class.java).notify(2, Notification.Builder(this, "taps")
                 .setSmallIcon(android.R.drawable.ic_media_play).setContentTitle("Bud tap controls").setContentText(s).setAutoCancel(true)
                 .setContentIntent(PendingIntent.getActivity(this, 0, Intent(this, Main::class.java), PendingIntent.FLAG_IMMUTABLE)).build())
@@ -283,13 +283,16 @@ class TapService : Service() {
         val lastPress = arrayOfNulls<Press>(2)
         var retune: ((left: Boolean) -> Unit)? = null
         private var battery = ""
-        /** What the app shows in its log: (time, text), newest last. Lost when the app is closed for good. */
+        /** What the app shows in its log: (time, text), newest last. Saved keeps a longer copy in a file. */
         val events = ArrayDeque<Pair<Long, String>>()
         // Main and the BLE callbacks run on the main thread. Only an opted-in screen supplies a buffer.
         var raw: ArrayDeque<Pair<Long, String>>? = null
+        const val SHOWN = 200
+        /** Adds to the log, here and in the file. */
+        fun record(s: String) { note(events, s); Saved.add(events.last().first, s) }
         fun note(list: ArrayDeque<Pair<Long, String>>, s: String) {
             list.addLast(System.currentTimeMillis() to s)
-            if (list.size > 200) list.removeFirst()
+            if (list.size > SHOWN) list.removeFirst()
         }
         var onStatus: ((String) -> Unit)? = null
     }

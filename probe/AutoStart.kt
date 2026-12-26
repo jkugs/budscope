@@ -13,9 +13,9 @@ class AutoStart : BroadcastReceiver() {
         if (i.getIntExtra(BluetoothDevice.EXTRA_TRANSPORT, 0) != BluetoothDevice.TRANSPORT_BREDR) return
         val d = i.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE, BluetoothDevice::class.java) ?: return
         if (!TapService.isOurs(d) || TapService.running) return
-        TapService.note(TapService.events, "Buds connected, starting by itself")
+        TapService.record("Buds connected, starting by itself")
         Log.i("BudTaps", "Buds connected, starting by itself")
         try { c.startForegroundService(Intent(c, TapService::class.java)) }
-        catch (e: Exception) { TapService.note(TapService.events, "Couldn't start by itself: ${e.message}"); Log.w("BudTaps", "Couldn't start by itself", e) }
+        catch (e: Exception) { TapService.record("Couldn't start by itself: ${e.message}"); Log.w("BudTaps", "Couldn't start by itself", e) }
     }
 }

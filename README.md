@@ -46,6 +46,12 @@ Both switches start off on a fresh launch. Tap detection works the same in every
 | Log on | Connections, taps, skipped gestures and actions | Service events only |
 | Log and Raw data on | Events and packet previews | Events and full motion packets under `BudTaps` |
 
+Budscope also saves the log to a file in its private storage, whether **Log** is on or not. It holds times, connections, battery levels, taps and actions, but no motion data. Entries older than 7 days are deleted when Budscope starts, and uninstalling deletes the file. The app shows the last 200 lines. To read all of it with ADB, run
+
+```sh
+adb shell run-as local.budscope cat files/log.txt
+```
+
 To record a test, turn on **Log**, then **Raw data**. Logging can continue while Budscope is in the background. With ADB connected, run this command and press Ctrl+C when finished.
 
 ```sh

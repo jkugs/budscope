@@ -75,9 +75,11 @@ class Main : Activity() {
         if (!showLog && !test) return
         if (shown != "" && logBox.scrollY > 0) return     // hold still while reading further down
         val clock = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US)
+        val day = java.text.SimpleDateFormat("MMM d ", java.util.Locale.US)
+        val today = day.format(System.currentTimeMillis())
         val all = rawLog?.let { (TapService.events + it).sortedBy { row -> row.first } } ?: TapService.events
         val s = if (test) lines.joinToString("\n\n")
-            else all.toList().asReversed().joinToString("\n") { clock.format(it.first) + "  " + it.second }.ifEmpty { "Nothing logged yet" }
+            else all.toList().asReversed().joinToString("\n") { day.format(it.first).let { d -> if (d == today) "" else d } + clock.format(it.first) + "  " + it.second }.ifEmpty { "Nothing logged yet" }
         if (s != shown) { shown = s; console.text = s }
     }
 
