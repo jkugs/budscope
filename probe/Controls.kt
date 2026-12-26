@@ -41,6 +41,9 @@ object Controls {
     /** Whether tap controls start when the buds come out of the case. */
     fun auto(c: Context) = store(c).getBoolean("auto", false)
     fun setAuto(c: Context, on: Boolean) = store(c).edit().putBoolean("auto", on).apply()
+    /** Whether a gesture that counts makes a click in the buds. */
+    fun sound(c: Context) = store(c).getBoolean("sound", false)
+    fun setSound(c: Context, on: Boolean) = store(c).edit().putBoolean("sound", on).apply()
     /** Which saved tuning is in use, 1 to SLOTS. Each starts with everything in the middle. */
     const val SLOTS = 3
     fun slot(c: Context) = store(c).getInt("slot", 1).coerceIn(1, SLOTS)

@@ -174,16 +174,21 @@ class Main : Activity() {
         choices.forEachIndexed { i, v -> v.setOnClickListener { Controls.setStep(this, i + 1); showStep() } }
         showStep()
         add(step, 12)
-        add(Switch(this).apply {
-            text = "Start when buds come out of the case"; textSize = 14f; setTextColor(ink); isChecked = Controls.auto(this@Main)
+        fun setting(name: String, now: Boolean, f: (Boolean) -> Unit) = add(Switch(this).apply {
+            text = name; textSize = 14f; setTextColor(ink); isChecked = now
             background = round(card, 16); setPadding(dp(16), dp(14), dp(12), dp(14))
-            setOnCheckedChangeListener { _, on ->
-                Controls.setAuto(this@Main, on)
-                // It can't ask for these later, when the app isn't open.
-                val need = listOf(android.Manifest.permission.BLUETOOTH_CONNECT, android.Manifest.permission.POST_NOTIFICATIONS).filter { checkSelfPermission(it) != 0 }
-                if (on && need.isNotEmpty()) requestPermissions(need.toTypedArray(), 3)
-            }
+            setOnCheckedChangeListener { _, on -> f(on) }
         }, 12)
+        setting("Tap sound", Controls.sound(this)) { on ->
+            Controls.setSound(this, on)
+            if (on) Click.play(getSystemService(android.media.AudioManager::class.java), 1)    // so you hear what it's like
+        }
+        setting("Start when buds come out of the case", Controls.auto(this)) { on ->
+            Controls.setAuto(this, on)
+            // It can't ask for these later, when the app isn't open.
+            val need = listOf(android.Manifest.permission.BLUETOOTH_CONNECT, android.Manifest.permission.POST_NOTIFICATIONS).filter { checkSelfPermission(it) != 0 }
+            if (on && need.isNotEmpty()) requestPermissions(need.toTypedArray(), 3)
+        }
         val tuning = LinearLayout(this).apply { gravity = android.view.Gravity.CENTER_VERTICAL; background = round(card, 16); setPadding(dp(16), dp(18), dp(20), dp(18)) }
         tuning.addView(text("Tuning", 14f, ink), LinearLayout.LayoutParams(0, -2, 1f)); tuning.addView(text("›", 18f, dim))
         tuning.setOnClickListener { startActivity(Intent(this, Tuning::class.java)) }

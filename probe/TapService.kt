@@ -30,6 +30,8 @@ class TapService : Service() {
         val audio = getSystemService(AudioManager::class.java)
         val action = Controls.get(this, left, count == 3)
         val did = if (paused) "${action.label.lowercase()}, paused for tuning" else action.run(audio, Controls.step(this))
+        // Sound is an extra: if it fails, the tap must still work.
+        if (Controls.sound(this) && action != Action.NOTHING) try { Click.play(audio, count - 1) } catch (e: Exception) { Log.w("BudTaps", "Couldn't click", e) }
         read(left, t, if (count == 3) "Read as a triple-tap" else "Read as a double-tap")
         lastAction = "${if (left) "Left" else "Right"} ×$count: $did"
         // Not in the notification, which only shows how things are now. The app shows the last tap.

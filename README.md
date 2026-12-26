@@ -24,6 +24,8 @@ Turn on **Start when buds come out of the case** to skip opening the app. Budsco
 
 The notification shows whether Budscope is listening. Taps only show in the app.
 
+Turn on **Tap sound** to hear when a gesture counts: one soft click for a double tap, two for a triple. It means Budscope read the taps and sent the action, even if the music app had nothing to do, such as at the end of a playlist. It comes about 1 to 2 seconds after the last tap, because the buds send motion once a second.
+
 **Tuning** has three slots, 1 to 3, and changes are saved to the one you pick. Each starts at the default, with every slider in the middle and the same settings for both buds. **Reset to default** puts the chosen slot back. **Sensitivity** is the softest first tap that counts, in mg (thousandths of a g, not milligrams). **Later taps** is how strong the second and third taps must be, as a share of the strongest so far.
 
 ## Before you try it
