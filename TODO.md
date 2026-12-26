@@ -1,10 +1,12 @@
 # Budscope: open checks
 
-Updated Dec 25, 2026. Background is in [FINDINGS.md](FINDINGS.md).
+Updated Dec 26, 2026. Background is in [FINDINGS.md](FINDINGS.md).
 
 ## Not tested yet
 
-- **A full night** with the new default detection and saved slots.
+- **Left double taps that count as 3 or 4.** On the morning of Dec 26, only 3 of 10 left tap groups turned the volume down. The saved recordings don't show this, and lowering **Later taps** made triples worse without helping doubles. Next: record left doubles and triples the way they were done that morning.
+- **The notification after one bud drops out.** It should go back to "Listening for taps" once both buds are sending. Not seen yet with a real dropout.
+- **Automatic start** after restarting the phone, or after a night with the app closed.
 - **Other people.** The default was only checked on one person's taps.
 - **Ozlo sleep data.** Compare a night with Budscope on to a normal night.
 - **Ozlo alarms** with Budscope running. Don't rely on one until this is checked.

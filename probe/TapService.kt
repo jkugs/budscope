@@ -32,14 +32,16 @@ class TapService : Service() {
         val did = if (paused) "${action.label.lowercase()}, paused for tuning" else action.run(audio, Controls.step(this))
         read(left, t, if (count == 3) "Read as a triple-tap" else "Read as a double-tap")
         lastAction = "${if (left) "Left" else "Right"} ×$count: $did"
-        say("${if (left) "LEFT" else "RIGHT"} x$count: $did (%.1fs after last tap)".format(now() - t))
+        // Not in the notification, which only shows how things are now. The app shows the last tap.
+        val what = "${if (left) "LEFT" else "RIGHT"} x$count: $did (%.1fs after last tap)".format(now() - t)
+        Log.i("BudTaps", what); note(events, what); onStatus?.invoke(what)
     }.also { d ->
         for (left in listOf(true, false)) { d.tune(left, Controls.tune(this, left)); if (Controls.tune(this, left) != Tune()) logTune(left) }
         d.onPress = { left, p -> p.read = "Working out the gesture…"; lastPress[if (left) 0 else 1] = p
             handler.postDelayed({ if (p.read.startsWith("Working")) p.read = "Not read as a gesture" }, 2_500) }
         d.onSkip = { left, count, t ->
         read(left, t, "Ignored: ${d.reason}")
-        // Log only, so the notification and last tap keep showing real taps.
+        // Log only, so last tap keeps showing real taps.
         val what = "${if (left) "LEFT" else "RIGHT"} x$count skipped, ${d.reason} (%.0f before, %.0f after)".format(d.before, d.after)
         Log.i("BudTaps", what); note(events, what)
     } }
@@ -85,9 +87,7 @@ class TapService : Service() {
             handler.postDelayed({ if (!stopping && link == null) connect() }, 30_000)
             return
         }
-        val d = adapter.bondedDevices.singleOrNull {
-            it.name?.trim().equals("Ozlo Sleepbuds 2", true)
-        }
+        val d = adapter.bondedDevices.singleOrNull { isOurs(it) }
         if (d == null) { say("Ozlo Sleepbuds 2 isn't paired"); finish(); return }
         // After a while out of reach, let Android wait for the case instead of searching again and again.
         // When it's back, the sensors get switched off if the buds aren't in.
@@ -121,10 +121,15 @@ class TapService : Service() {
                 val clock = SystemClock.elapsedRealtime()
                 if (lastBud.any { clock - it > 6_000 }) {
                     restarts++
-                    say("${if (clock - lastBud[0] > 6_000) "Left" else "Right"} bud went quiet, restarting sensors")
+                    say("${if (clock - lastBud[0] > 6_000) "Left" else "Right"} $RESTARTING")
                     steps.addAll(listOf("write:$OFF", "wait:2500", "write:$ON"))
                     next()
                 } else restarts = 0
+            }
+            else if (link != null && lost == 0L && steps.isEmpty() && status.endsWith(RESTARTING)) {
+                // Tried three times, so stop saying it's restarting.
+                val left = time - lastBud[0] > 6_000
+                if (left || time - lastBud[1] > 6_000) say("Only the ${if (left) "right" else "left"} bud is sending")
             }
             handler.postDelayed(this, 10_000)
         }
@@ -201,8 +206,9 @@ class TapService : Service() {
             if (stopping || id != "bb6c") return
             val quiet = SystemClock.elapsedRealtime() - lastData > 8_000
             lastData = SystemClock.elapsedRealtime()
-            if (quiet && docked == 0L) say("Listening for taps")
             for (p in v.indices step 10) when (v[p].toInt()) { 1 -> lastBud[0] = lastData; 9 -> lastBud[1] = lastData }
+            // Any older message is out of date once both buds are sending again.
+            if (docked == 0L && (quiet || status != LISTENING && lastBud.all { lastData - it < 2_000 })) say(LISTENING)
             detector.packet(v, now())
         }
     }
@@ -264,6 +270,9 @@ class TapService : Service() {
         const val ON = "1200001300001400001500001600000100280300000900280b0000"
         const val OFF = "1200001300001400001500001600000100000300000900000b0000"
         const val AWAY = 300_000L       // 5 minutes
+        const val LISTENING = "Listening for taps"
+        const val RESTARTING = "bud went quiet, restarting sensors"
+        fun isOurs(d: BluetoothDevice) = d.name?.trim().equals("Ozlo Sleepbuds 2", true)
         var status = "Stopped"
         var running = false
         val lastBud = longArrayOf(0, 0)     // when left and right last sent data

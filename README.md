@@ -2,7 +2,7 @@
 
 Control media volume and playback by tapping your Ozlo Sleepbuds 2. Budscope is an unofficial Android app that recognizes taps from the motion sensors in both buds.
 
-**[Download Budscope 0.1 for Android](probe/out/Budscope.apk?raw=true)** · 797 KiB · Android 13 or later
+**[Download Budscope 0.1 for Android](probe/out/Budscope.apk?raw=true)** · 805 KiB · Android 13 or later
 
 If GitHub shows the APK file page, choose **Download raw file**. No computer or developer tools are needed to try it.
 
@@ -19,6 +19,10 @@ If GitHub shows the APK file page, choose **Download raw file**. No computer or 
 | Triple tap | Previous track | Next track |
 
 Tap an action under **Controls** to change it, assign play/pause, or turn it off. Tap **Stop** when finished. Budscope also stops by itself 5 minutes after both buds go in the case and start charging. It keeps running while you lie still.
+
+Turn on **Start when buds come out of the case** to skip opening the app. Budscope then starts when the buds connect to the phone. If you tap **Stop**, it stays off until the next time they connect. After a force stop in Android's settings, open Budscope once so it can start by itself again.
+
+The notification shows whether Budscope is listening. Taps only show in the app.
 
 **Tuning** has three slots, 1 to 3, and changes are saved to the one you pick. Each starts at the default, with every slider in the middle and the same settings for both buds. **Reset to default** puts the chosen slot back. **Sensitivity** is the softest first tap that counts, in mg (thousandths of a g, not milligrams). **Later taps** is how strong the second and third taps must be, as a share of the strongest so far.
 

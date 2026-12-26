@@ -38,6 +38,9 @@ object Controls {
     /** How far one volume gesture moves the volume: 1 or 2. */
     fun step(c: Context) = store(c).getInt("step", 1).coerceIn(1, 2)
     fun setStep(c: Context, n: Int) = store(c).edit().putInt("step", n).apply()
+    /** Whether tap controls start when the buds come out of the case. */
+    fun auto(c: Context) = store(c).getBoolean("auto", false)
+    fun setAuto(c: Context, on: Boolean) = store(c).edit().putBoolean("auto", on).apply()
     /** Which saved tuning is in use, 1 to SLOTS. Each starts with everything in the middle. */
     const val SLOTS = 3
     fun slot(c: Context) = store(c).getInt("slot", 1).coerceIn(1, SLOTS)

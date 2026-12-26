@@ -6,7 +6,7 @@ export PATH="$sdk/build-tools/36.0.0:$PATH"
 platform=$sdk/platforms/android-36/android.jar
 stdlib="$(dirname "$(readlink -f "$(asdf which kotlinc)")")/../lib/kotlin-stdlib.jar"
 mkdir -p out
-kotlinc Main.kt TapService.kt TapDetector.kt Solo.kt Controls.kt Rate.kt Tuning.kt -classpath "$platform" -d out/code.jar
+kotlinc Main.kt TapService.kt TapDetector.kt Solo.kt Controls.kt Rate.kt Tuning.kt AutoStart.kt -classpath "$platform" -d out/code.jar
 d8 --min-api 33 --lib "$platform" --output out out/code.jar "$stdlib"
 aapt package -f -M AndroidManifest.xml -S res -I "$platform" -F out/base.apk
 (cd out && zip -q base.apk classes.dex)

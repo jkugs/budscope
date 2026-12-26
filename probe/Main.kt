@@ -174,6 +174,16 @@ class Main : Activity() {
         choices.forEachIndexed { i, v -> v.setOnClickListener { Controls.setStep(this, i + 1); showStep() } }
         showStep()
         add(step, 12)
+        add(Switch(this).apply {
+            text = "Start when buds come out of the case"; textSize = 14f; setTextColor(ink); isChecked = Controls.auto(this@Main)
+            background = round(card, 16); setPadding(dp(16), dp(14), dp(12), dp(14))
+            setOnCheckedChangeListener { _, on ->
+                Controls.setAuto(this@Main, on)
+                // It can't ask for these later, when the app isn't open.
+                val need = listOf(android.Manifest.permission.BLUETOOTH_CONNECT, android.Manifest.permission.POST_NOTIFICATIONS).filter { checkSelfPermission(it) != 0 }
+                if (on && need.isNotEmpty()) requestPermissions(need.toTypedArray(), 3)
+            }
+        }, 12)
         val tuning = LinearLayout(this).apply { gravity = android.view.Gravity.CENTER_VERTICAL; background = round(card, 16); setPadding(dp(16), dp(18), dp(20), dp(18)) }
         tuning.addView(text("Tuning", 14f, ink), LinearLayout.LayoutParams(0, -2, 1f)); tuning.addView(text("›", 18f, dim))
         tuning.setOnClickListener { startActivity(Intent(this, Tuning::class.java)) }
@@ -228,6 +238,7 @@ class Main : Activity() {
     }
     override fun onRequestPermissionsResult(code:Int,permissions:Array<out String>,results:IntArray){
         super.onRequestPermissionsResult(code,permissions,results)
+        if(code==3)return
         if(code==2){if(results.firstOrNull()==0)startTaps() else report("Bluetooth permission needed");return}
         if(code==1 && results.firstOrNull()==0)connect() else report("Bluetooth permission needed")
     }
